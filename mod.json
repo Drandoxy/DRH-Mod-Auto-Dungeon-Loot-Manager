@@ -2,10 +2,10 @@
   "id": "auto_dungeon_loot_manager",
   "name": "Auto Dungeon / Loot Manager",
   "description": "Manage dungeon loot and automatically continue or restart, with a countdown and optional animation skipping.",
-  "version": "0.2.37",
+  "version": "0.2.38",
   "author": "Drandox",
   "api": "1.5.0",
-  "drh": "18-19",
+  "drh": "18-21",
   "entry": "Main",
   "uses": [
     "extends"
