@@ -5,6 +5,7 @@ Manage dungeon rewards and optionally continue or restart after the results.
 
 - Adds a native Restart button to the exit menu and a second button to the results screen.
 - Default Next button chooses Next or Restart as the main results button and the automatic action.
+- Where the world map's road goes two ways (after Prisoner's Keep Boss, Cretaceous Park 1-2 and the second Knight Fortress Boss), you can choose for each which way Next goes. Default is the game's own pick: the way you have not finished yet, or else the first.
 - Auto Next / Restart waits 0-10 seconds after rewards are handled; the default delay is 6 seconds. Manual Next, Restart or Exit cancels it for that run.
 - If reward handling pauses after an error, automatic progression resumes once the native summary confirms no remaining rewards or open dialogs for half a second.
 - Automatically handle loot keeps or discards chest types using your saved rules. With it off, choose loot manually; the timer waits until all reward dialogs close.

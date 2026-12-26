@@ -38,6 +38,8 @@ class Main extends Mod {
 	var rewards:RewardFlow;
 	var countdown:RestartCountdown = new RestartCountdown();
 	var nextPrivacy:NextPrivacy = new NextPrivacy();
+	var nextFork:NextFork;
+	var nextForkFailed:Bool = false;
 
 	override public function init(context:Context):Void {
 		this.context = context;
@@ -92,6 +94,7 @@ class Main extends Mod {
 	override public function ready(context:Context):Void {
 		facade = context.core.facade;
 		exitPopups = new ExitPopupFinder(facade);
+		nextFork = new NextFork(facade, options.forks);
 		if (facade.mainStateMachine.currentStateName == "RunState")
 			captureRetainedEntry();
 		context.log("loaded: Auto Dungeon / Loot Manager; restart shortcut registered through context.keys");
@@ -318,6 +321,7 @@ class Main extends Mod {
 		}
 		if (summary == null || summaryControlsFailed)
 			return;
+		pointNext();
 		try {
 			if (rewards == null)
 				rewards = new RewardFlow(context, facade, summary, options, context.isActive("full_inventory"));
@@ -373,6 +377,18 @@ class Main extends Mod {
 		}
 	}
 
+	/** Next goes the way chosen for a fork of the road; without this, it is the game's own pick. */
+	function pointNext():Void {
+		if (nextFork == null || nextForkFailed)
+			return;
+		try {
+			nextFork.update(Reflect.field(summary, "mNextFloorSection"));
+		} catch (error:Dynamic) {
+			nextForkFailed = true;
+			context.log("chosen way unavailable, Next stays the game's own pick: " + Std.string(error));
+		}
+	}
+
 	function reenter(entry:EntrySettings):Void {
 		facade.mainStateMachine.enterLoadingScreenState(entry.mapNodeID, entry.nodeType, entry.friendID, entry.mapID, entry.jumpToMap, entry.friendsOnly);
 	}
@@ -402,6 +418,8 @@ class Main extends Mod {
 		if (summaryControls != null)
 			summaryControls.destroy();
 		summaryControls = null;
+		if (nextFork != null)
+			nextFork.clear();
 		summary = null;
 	}
 

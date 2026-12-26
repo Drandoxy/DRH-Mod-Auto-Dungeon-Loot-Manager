@@ -11,6 +11,7 @@ class AutoOptions {
 	public var loot:Flag;
 	public var seconds:Choice;
 	public var swap:Choice;
+	public var forks:ForkChoices;
 
 	var common:Flag;
 	var uncommon:Flag;
@@ -27,6 +28,7 @@ class AutoOptions {
 		seconds = ctx.settings.choice("restartDelay", "Next / Restart after X seconds", "Delay before continuing or restarting.", choices, "6");
 		swap = ctx.settings.choice("swapButtons", "Default Next button", "Choose the main button on the results screen.",
 			[{value: "no", label: "Next"}, {value: "yes", label: "Restart"}], "no");
+		forks = new ForkChoices(ctx);
 		skip = ctx.settings.flag("skipAnimations", "Skip loot and results animations", "Skips loot reveals, result counts and Sweet popups.", true);
 		loot = ctx.settings.flag("autoLoot", "Automatically handle loot", "Choose which chests to keep automatically.", true);
 		common = ctx.settings.flag("keepCommon", "Keep common chests", "Keep common chests. Turn off to discard.", true);
