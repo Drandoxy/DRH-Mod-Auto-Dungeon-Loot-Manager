@@ -21,6 +21,16 @@ class Main extends Mod {
 	var exitHook:ExitHook = new ExitHook();
 	var pending:Bool = false;
 	var deadline:Float = 0;
+	/**
+	 * How long a restart waits for the server to confirm the exit. The request is never sent twice: a second
+	 * confirmation could arrive in the next dungeon and end it.
+	 */
+	static inline final EXIT_WAIT = 60000;
+
+	/** When a slow confirmation is noted in the log. */
+	static inline final EXIT_SLOW = 15000;
+
+	var slowNoted = false;
 	var player:PlayerGameObjectOwner;
 	var localHero:distributedObjects.HeroGameObjectOwner;
 	var summary:DistributedDungeonSummary;
@@ -219,7 +229,8 @@ class Main extends Mod {
 			summaryExit = summary != null;
 			syncGold(player);
 			pending = true;
-			deadline = Date.now().getTime() + 15000;
+			deadline = Date.now().getTime() + EXIT_WAIT;
+			slowNoted = false;
 			context.log("restart requested; waiting for server exit confirmation");
 			if (summaryExit) {
 				// Native summary cleanup, without invoking Next's different-dungeon callback.
@@ -285,6 +296,10 @@ class Main extends Mod {
 	}
 
 	function update(event:Event):Void {
+		if (pending && !slowNoted && Date.now().getTime() > deadline - EXIT_WAIT + EXIT_SLOW) {
+			slowNoted = true;
+			context.log("restart: the server is slow to confirm the exit; still waiting");
+		}
 		if (pending && Date.now().getTime() > deadline)
 			cancel("restart timed out; normal exit behavior restored");
 		if (facade == null || !context.core.alive)
@@ -295,9 +310,9 @@ class Main extends Mod {
 		uiTick = now + 100;
 		try {
 			if (levelUpDismissal.tick(facade.menuNavigationController, options.skip.value))
-				context.log("local Sweet fix: acknowledged native level-up popup");
+				context.log("level-up popup closed");
 		} catch (error:Dynamic) {
-			context.log("local Sweet fix unavailable: " + Std.string(error));
+			context.log("could not close the level-up popup: " + Std.string(error));
 		}
 		var popup = exitPopups == null ? ExitControls.find(facade) : exitPopups.find();
 		if (exitControls != null && !exitControls.matches(popup)) {
